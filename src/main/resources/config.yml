@@ -1,0 +1,119 @@
+# ═══════════════════════════════════════════════════════════
+#  AlanKontrol v3 — Ana Yapılandırma
+#  Yazar: Jestron
+#
+#  Alanlar bu dosyada değil, alanlar.yml içinde saklanır.
+#  (v2'den geçişte config.yml'deki alanlar otomatik taşınır.)
+#
+#  Placeholder: %alankontrol_<alanadi>%  → alandaki oyuncu sayısı
+# ═══════════════════════════════════════════════════════════
+
+ayarlar:
+
+  # Oyuncu sayısı placeholder'ının yenilenme aralığı (tick, 20 = 1 saniye).
+  # Sayım yalnızca placeholder istendiğinde yapılır. 0 → her istekte say.
+  cache-suresi: 40
+
+  # /alan olustur sonrasında düzenleme menüsü açılsın mı?
+  olusturunca-gui-ac: true
+
+  # Işınlanma (ender incisi, /tp, /home, portal...) ile yasak alana giriş/çıkış da engellensin mi?
+  isinlanma-kontrol: true
+
+  # "komut" yetkisi kapalı alanlarda bile çalışacak komutlar (başında / olmadan)
+  izinli-komutlar:
+    - login
+    - l
+    - register
+    - reg
+    - giris
+    - kayit
+
+  # ─────────────────────────────────────────────────────────
+  #  Yeni oluşturulan alanlara uygulanacak yetkiler.
+  #  Yalnızca üye OLMAYANLARI etkiler. Mevcut alanlara dokunmaz.
+  #
+  #    izinver    → herkes yapabilir
+  #    izinverme  → üyeler, izinli roller ve serbest bloklar dışında yasak
+  #    bos        → aşağıdaki global varsayılana bırakılır
+  # ─────────────────────────────────────────────────────────
+  yeni-alan-yetkileri:
+    gir:       bos
+    cik:       bos
+    kir:       izinverme
+    koy:       izinverme
+    interact:  izinverme
+    item:      bos
+    hasar:     bos
+    komut:     bos
+    patlama:   izinverme
+    ates:      izinverme
+    dis-etki:  izinverme
+    mob-dogma: bos
+
+  # ─────────────────────────────────────────────────────────
+  #  Global varsayılan: alanda "bos" bırakılan yetkiler için geçerlidir.
+  #  Alan dışındaki yerleri etkilemez.
+  # ─────────────────────────────────────────────────────────
+  varsayilan-yetkiler:
+    gir:       bos
+    cik:       bos
+    kir:       bos
+    koy:       bos
+    interact:  bos
+    item:      bos
+    hasar:     bos
+    komut:     bos
+    patlama:   bos
+    ates:      bos
+    dis-etki:  bos
+    mob-dogma: bos
+
+# ═══════════════════════════════════════════════════════════
+#  Mesajlar
+#  Renk kodları & ile başlar. Boş bırakılan mesaj gönderilmez.
+# ═══════════════════════════════════════════════════════════
+mesajlar:
+  prefix: '&8[&bAlanKontrol&8] &r'
+
+  # ── Genel ──────────────────────────────────────────────
+  yetki-yok:           '&cBu komutu kullanmak için yetkiniz yok!'
+  pozisyon-gecersiz:   '&cGeçersiz koordinat! Sayısal değer girin.'
+  sayi-gecersiz:       '&cGeçersiz sayı: &e%sayi%'
+  konsol-engel:        '&cBu komut sadece oyuncular içindir!'
+  bypass-acik:         '&aBypass açık: &7alan kuralları size uygulanmıyor.'
+  bypass-kapali:       '&eBypass kapalı: &7alan kuralları size de uygulanıyor.'
+
+  # ── Alan işlemleri ─────────────────────────────────────
+  secim-yok:           '&cWorldEdit ile pos1 ve pos2 seçimi yapmalısınız! &7(//wand)'
+  isim-gecersiz:       '&cGeçersiz isim: &e%alan% &7(harf, rakam, _ ve - kullanın; en fazla 32 karakter)'
+  alan-zaten-var:      '&cBu isimde bir alan zaten var: &e%alan%'
+  alan-olusturuldu:    '&a%alan% &7alanı oluşturuldu!'
+  alan-silindi:        '&c%alan% &7alanı tamamen silindi.'
+  alan-yok:            '&cBöyle bir alan bulunmuyor: &e%alan%'
+  alan-guncellendi:    '&a%alan% &7alanının &e%pos% &7koordinatları güncellendi.'
+  oncelik-guncellendi: '&a%alan% &7alanının önceliği &e%sayi% &7oldu.'
+  reload-tamam:        '&aConfig yenilendi! Toplam &e%sayi% &aalan aktif.'
+
+  # ── Yetki, blok, rol ve üye ────────────────────────────
+  yetki-guncellendi:   '&a%alan% &8» &f%yetki% &8→ %durum%'
+  blok-gecersiz:       '&cBu bir blok değil: &e%blok%'
+  bloklar-kopyalandi:  '&a%sayi% blok &7%yetki% listesine eklendi.'
+  rol-yok:             '&cLuckPerms rolü bulunamadı: &e%rol%'
+  oyuncu-yok:          '&cOyuncu bulunamadı: &e%oyuncu%'
+  uye-eklendi:         '&a%uye% &7artık &a%alan% &7alanının üyesi.'
+  uye-silindi:         '&c%uye% &7artık &c%alan% &7alanının üyesi değil.'
+
+  # ── Koruma engel mesajları ─────────────────────────────
+  giris-engellendi:    '&c%alan% alanına giriş yasaktır!'
+  cikis-engellendi:    '&c%alan% alanından çıkış yasaktır!'
+  kir-engellendi:      '&c%alan% alanında bu bloğu kıramazsınız!'
+  koy-engellendi:      '&c%alan% alanında bu bloğu koyamazsınız!'
+  interact-engellendi: '&c%alan% alanında bunu kullanamazsınız!'
+  hasar-engellendi:    '&c%alan% alanında savaş yasaktır!'
+  item-engellendi:     '&c%alan% alanında eşya bırakma/alma yasaktır!'
+  komut-engellendi:    '&c%alan% alanında komut kullanımı yasaktır!'
+
+  # ── Elytra söküm ──────────────────────────────────────
+  elytra-sokudu:       '&c%alan% alanına elytra ile giriş yasak! &7Elytra envanterinize taşındı.'
+  elytra-sokudu-dolu:  '&c%alan% alanına elytra ile giriş yasak! &7Envanteriniz doluydu, elytra yere bırakıldı.'

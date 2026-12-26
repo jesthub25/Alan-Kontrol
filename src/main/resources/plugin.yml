@@ -1,0 +1,30 @@
+name: AlanKontrol
+version: '${project.version}'
+main: com.alankontrol.AlanKontrol
+api-version: '1.16'
+author: Jestron
+description: 'WorldEdit/FAWE entegreli alan koruma — blok, rol ve üye bazlı yetkiler, GUI'
+
+# WorldEdit zorunlu (FAWE da "WorldEdit" sağlar); diğerleri opsiyonel
+depend: [WorldEdit]
+softdepend: [PlaceholderAPI, FastAsyncWorldEdit, LuckPerms]
+
+commands:
+  alan:
+    description: Alan yönetim komutları
+    usage: /<command> [olustur|gui|yetki|blok|rol|uye|oncelik|duzenle|bilgi|sil|liste|bypass|reload]
+
+permissions:
+  alankontrol.admin:
+    description: Tüm /alan komutları ve menüler + alan korumalarından muafiyet
+    default: op
+
+  alankontrol.bypass:
+    description: Alan korumalarından muafiyet (komut yetkisi vermez)
+    default: false
+
+  alankontrol.oyuncu:
+    description: Sadece /alan liste komutu
+    default: false
+
+  # Ayrıca: alankontrol.uye.<alan> → o alanın üyesi sayılır (alan adı küçük harf)
