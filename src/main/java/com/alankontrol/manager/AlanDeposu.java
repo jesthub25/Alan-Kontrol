@@ -2,16 +2,15 @@ package com.alankontrol.manager;
 
 import com.alankontrol.AlanKontrol;
 import com.alankontrol.models.Alan;
+import com.alankontrol.util.Dosyalar;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -74,18 +73,10 @@ final class AlanDeposu {
         return yaml.saveToString();
     }
 
-    /** Önce geçici dosyaya yazar: sunucu yazma sırasında çökse bile eski dosya sağlam kalır. */
     synchronized boolean yaz(String icerik, long surum) {
         if (surum < yazilanSurum) return true;
         try {
-            Files.createDirectories(dosya.getParent());
-            Path gecici = dosya.resolveSibling("alanlar.yml.tmp");
-            Files.write(gecici, icerik.getBytes(StandardCharsets.UTF_8));
-            try {
-                Files.move(gecici, dosya, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(gecici, dosya, StandardCopyOption.REPLACE_EXISTING);
-            }
+            Dosyalar.guvenliYaz(dosya, icerik);
             yazilanSurum = surum;
             return true;
         } catch (IOException e) {

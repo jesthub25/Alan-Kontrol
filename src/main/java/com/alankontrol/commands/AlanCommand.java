@@ -7,6 +7,7 @@ import com.alankontrol.hooks.LuckPermsHook;
 import com.alankontrol.hooks.WorldEditHook;
 import com.alankontrol.manager.AlanManager;
 import com.alankontrol.models.Alan;
+import com.alankontrol.models.AlanEfekt;
 import com.alankontrol.models.AlanKural;
 import com.alankontrol.models.AlanYetki;
 import com.alankontrol.models.BlokEsleme;
@@ -37,7 +38,7 @@ import java.util.stream.Collectors;
 public final class AlanCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> ALT_KOMUTLAR = Arrays.asList(
-            "olustur", "sil", "gui", "yetki", "blok", "rol", "uye", "oncelik",
+            "olustur", "sil", "gui", "yetki", "blok", "rol", "uye", "efekt", "oncelik",
             "duzenle", "bilgi", "liste", "bypass", "reload");
     private static final List<String> DURUMLAR = Arrays.asList("izinver", "izinverme", "bos");
 
@@ -75,6 +76,7 @@ public final class AlanCommand implements CommandExecutor, TabCompleter {
             case "blok":    cmdBlok(sender, args); break;
             case "rol":     cmdRol(sender, args); break;
             case "uye":     cmdUye(sender, args); break;
+            case "efekt":   cmdEfekt(sender, args); break;
             case "oncelik": cmdOncelik(sender, args); break;
             case "duzenle": cmdDuzenle(sender, args); break;
             case "bilgi":   cmdBilgi(sender, args); break;
@@ -98,6 +100,7 @@ public final class AlanCommand implements CommandExecutor, TabCompleter {
             case "perm": case "permission": return "yetki";
             case "edit": case "set":        return "duzenle";
             case "list":                    return "liste";
+            case "effect":                  return "efekt";
             case "info":                    return "bilgi";
             case "rl":                      return "reload";
             default:                        return s;
@@ -320,6 +323,64 @@ public final class AlanCommand implements CommandExecutor, TabCompleter {
         mesajlar.gonder(sender, ekle ? "uye-eklendi" : "uye-silindi", "alan", alan.getIsim(), "uye", isim);
     }
 
+    /** /alan efekt <alan> <ekle|sil|temizle|liste> [efekt] [seviye] */
+    private void cmdEfekt(CommandSender sender, String[] args) {
+        String kullanim = "efekt <alan> <ekle|sil|temizle|liste> [efekt] [seviye]";
+        Alan alan = alanBul(sender, args, kullanim);
+        if (alan == null) return;
+        String islem = args.length < 3 ? "liste" : args[2].toLowerCase(Locale.ROOT);
+
+        if (islem.equals("liste")) {
+            yaz(sender, "&f" + alan.getIsim() + "&7 efektleri: " + efektMetni(alan));
+            return;
+        }
+        if (islem.equals("temizle")) {
+            manager.efektleriTemizle(alan);
+            mesajlar.gonder(sender, "efektler-temizlendi", "alan", alan.getIsim());
+            return;
+        }
+        if (args.length < 4 || (!islem.equals("ekle") && !islem.equals("sil"))) {
+            kullanim(sender, kullanim);
+            return;
+        }
+
+        String efekt = AlanEfekt.normallestir(args[3]);
+        boolean ekle = islem.equals("ekle");
+        if (ekle ? AlanEfekt.tur(efekt) == null : alan.getEfektSeviyesi(efekt) == 0) {
+            mesajlar.gonder(sender, "efekt-gecersiz", "efekt", args[3]);
+            return;
+        }
+        if (!ekle) {
+            manager.efektAyarla(alan, efekt, 0);
+            mesajlar.gonder(sender, "efekt-silindi", "alan", alan.getIsim(), "efekt", AlanEfekt.baslik(efekt));
+            return;
+        }
+
+        int seviye = 1;
+        if (args.length >= 5) {
+            try {
+                seviye = Integer.parseInt(args[4]);
+            } catch (NumberFormatException e) {
+                seviye = 0;
+            }
+            if (seviye < 1 || seviye > AlanEfekt.EN_YUKSEK_SEVIYE) {
+                mesajlar.gonder(sender, "seviye-gecersiz",
+                        "sayi", args[4], "en-yuksek", String.valueOf(AlanEfekt.EN_YUKSEK_SEVIYE));
+                return;
+            }
+        }
+        manager.efektAyarla(alan, efekt, seviye);
+        mesajlar.gonder(sender, "efekt-ayarlandi",
+                "alan", alan.getIsim(), "efekt", AlanEfekt.baslik(efekt), "sayi", String.valueOf(seviye));
+    }
+
+    private static String efektMetni(Alan alan) {
+        if (alan.getEfektler().isEmpty()) return "&7-";
+        return alan.getEfektler().entrySet().stream()
+                .map(e -> "&f" + AlanEfekt.baslik(e.getKey()) + " &b" + e.getValue())
+                .collect(Collectors.joining("&7, "));
+    }
+
     private void cmdOncelik(CommandSender sender, String[] args) {
         Alan alan = alanBul(sender, args, "oncelik <alan> <sayı>");
         if (alan == null) return;
@@ -453,6 +514,15 @@ public final class AlanCommand implements CommandExecutor, TabCompleter {
                 if (args.length == 3) return Arrays.asList("ekle", "sil");
                 if (args.length == 4) return Bukkit.getOnlinePlayers().stream().map(Player::getName).collect(Collectors.toList());
                 break;
+            case "efekt":
+                if (args.length == 3) return Arrays.asList("ekle", "sil", "temizle", "liste");
+                if (args.length == 4 && args[2].equalsIgnoreCase("ekle")) return AlanEfekt.adlar();
+                if (args.length == 4 && args[2].equalsIgnoreCase("sil")) {
+                    Alan a = manager.getAlan(args[1]);
+                    if (a != null) return new ArrayList<>(a.getEfektler().keySet());
+                }
+                if (args.length == 5 && args[2].equalsIgnoreCase("ekle")) return Arrays.asList("1", "2", "3", "4", "5");
+                break;
             case "duzenle":
                 if (args.length == 3) return Arrays.asList("pos1", "pos2", "secim");
                 Alan alan = manager.getAlan(args[1]);
@@ -516,6 +586,7 @@ public final class AlanCommand implements CommandExecutor, TabCompleter {
         yaz(sender, "&7Dünya: &f" + alan.getWorld() + " &7Köşeler: &f" + alan.getPos1() + " &8→ &f" + alan.getPos2());
         yaz(sender, "&7Öncelik: &f" + alan.getOncelik() + " &7Üye: &f" + alan.getUyeler().size()
                 + " &7Üye rolleri: &f" + (alan.getUyeRolleri().isEmpty() ? "-" : String.join(", ", alan.getUyeRolleri())));
+        yaz(sender, "&7Efektler: " + efektMetni(alan));
         for (AlanYetki yetki : AlanYetki.values()) yaz(sender, kuralSatiri(alan, yetki));
     }
 
@@ -565,6 +636,7 @@ public final class AlanCommand implements CommandExecutor, TabCompleter {
         yaz(sender, "&f/alan blok &7<alan> <kir|koy|interact|kirkoy> <ekle|sil|temizle|liste> [blok|#grup|el]");
         yaz(sender, "&f/alan rol &7<alan> <yetki|uye> <ekle|sil> <rol>");
         yaz(sender, "&f/alan uye &7<alan> <ekle|sil> <oyuncu>");
+        yaz(sender, "&f/alan efekt &7<alan> <ekle|sil|temizle|liste> [efekt] [seviye] &8— Girene verilen efektler");
         yaz(sender, "&f/alan oncelik &7<alan> <sayı> &8— İç içe alanlarda karar sırası");
         yaz(sender, "&f/alan duzenle &7<alan> <secim | pos1|pos2 x y z>");
         yaz(sender, "&f/alan bilgi &7[alan] &8— Alanın ayarları");

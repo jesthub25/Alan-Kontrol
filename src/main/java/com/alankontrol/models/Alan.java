@@ -12,7 +12,9 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.logging.Logger;
@@ -84,6 +86,8 @@ public final class Alan {
     private final Set<UUID> uyeler = new LinkedHashSet<>();
     private Set<String> uyeRolleri = Collections.emptySet();
     private String[] uyeRolDugumleri = new String[0];
+    /** Alana girenlere verilen efektler: ad → seviye (1 = I). */
+    private final Map<String, Integer> efektler = new TreeMap<>();
 
     public Alan(String isim, String dunya, Nokta pos1, Nokta pos2) {
         this.isim = isim;
@@ -136,6 +140,14 @@ public final class Alan {
     public void setPos1(Nokta n) { sinir = new Sinir(n, sinir.pos2); }
     public void setPos2(Nokta n) { sinir = new Sinir(sinir.pos1, n); }
     public void setOncelik(int oncelik) { this.oncelik = oncelik; }
+
+    /** @param seviye 0 → efekti kaldırır */
+    public void setEfekt(String efekt, int seviye) {
+        if (seviye <= 0) efektler.remove(efekt);
+        else efektler.put(efekt, Math.min(seviye, AlanEfekt.EN_YUKSEK_SEVIYE));
+    }
+
+    public void efektleriTemizle() { efektler.clear(); }
 
     public boolean uyeEkle(UUID id) { return uyeler.add(id); }
     public boolean uyeSil(UUID id)  { return uyeler.remove(id); }
@@ -193,6 +205,16 @@ public final class Alan {
             }
         }
         alan.uyeRolleriniAyarla(cfg.getStringList("uye-roller"));
+
+        // Sunucu sürümünde olmayan efektler de tutulur; sürüm yükselince çalışmaya başlar
+        ConfigurationSection efektSec = cfg.getConfigurationSection("efektler");
+        if (efektSec != null) {
+            for (String ad : efektSec.getKeys(false)) {
+                int seviye = efektSec.getInt(ad, 0);
+                if (seviye <= 0) log.warning("'" + isim + "' alanında geçersiz efekt seviyesi atlandı: " + ad);
+                else alan.setEfekt(AlanEfekt.normallestir(ad), seviye);
+            }
+        }
         return alan;
     }
 
@@ -220,6 +242,7 @@ public final class Alan {
         }
         if (!uyeler.isEmpty())     cfg.set("uyeler", uyeler.stream().map(UUID::toString).collect(Collectors.toList()));
         if (!uyeRolleri.isEmpty()) cfg.set("uye-roller", new ArrayList<>(uyeRolleri));
+        efektler.forEach((ad, seviye) -> cfg.set("efektler." + ad, seviye));
     }
 
     private void noktaYaz(ConfigurationSection cfg, String yol, Nokta n) {
@@ -249,6 +272,9 @@ public final class Alan {
     public Nokta getPos2()             { return sinir.pos2; }
     public Set<UUID> getUyeler()       { return Collections.unmodifiableSet(uyeler); }
     public Set<String> getUyeRolleri() { return uyeRolleri; }
+    public Map<String, Integer> getEfektler() { return Collections.unmodifiableMap(efektler); }
+    /** @return efekt seçili değilse 0 */
+    public int getEfektSeviyesi(String efekt) { return efektler.getOrDefault(efekt, 0); }
 
     public int minChunkX() { return sinir.minX >> 4; }
     public int maxChunkX() { return sinir.maxX >> 4; }

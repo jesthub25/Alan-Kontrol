@@ -12,7 +12,7 @@ softdepend: [PlaceholderAPI, FastAsyncWorldEdit, LuckPerms]
 commands:
   alan:
     description: Alan yönetim komutları
-    usage: /<command> [olustur|gui|yetki|blok|rol|uye|oncelik|duzenle|bilgi|sil|liste|bypass|reload]
+    usage: /<command> [olustur|gui|yetki|blok|rol|uye|efekt|oncelik|duzenle|bilgi|sil|liste|bypass|reload]
 
 permissions:
   alankontrol.admin:

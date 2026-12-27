@@ -7,7 +7,7 @@
 
     <groupId>com.alankontrol</groupId>
     <artifactId>AlanKontrol</artifactId>
-    <version>3.0.0</version>
+    <version>3.1.0</version>
     <packaging>jar</packaging>
 
     <name>AlanKontrol</name>
@@ -95,7 +95,8 @@
     </dependencies>
 
     <build>
-        <finalName>AlanKontrol-${project.version}</finalName>
+        <!-- Adında sürüm yok: yeni jar eskisinin üzerine yazılabilsin -->
+        <finalName>AlanKontrol</finalName>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
