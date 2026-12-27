@@ -104,6 +104,13 @@ mesajlar:
   uye-eklendi:         '&a%uye% &7artık &a%alan% &7alanının üyesi.'
   uye-silindi:         '&c%uye% &7artık &c%alan% &7alanının üyesi değil.'
 
+  # ── Alan efektleri ─────────────────────────────────────
+  efekt-ayarlandi:     '&a%alan% &8» &f%efekt% &7seviye &b%sayi%'
+  efekt-silindi:       '&c%alan% &8» &f%efekt% &7efekti kaldırıldı.'
+  efektler-temizlendi: '&a%alan% &7alanının tüm efektleri kaldırıldı.'
+  efekt-gecersiz:      '&cBöyle bir efekt yok: &e%efekt%'
+  seviye-gecersiz:     '&cGeçersiz seviye: &e%sayi% &7(1 ile %en-yuksek% arası yazın)'
+
   # ── Koruma engel mesajları ─────────────────────────────
   giris-engellendi:    '&c%alan% alanına giriş yasaktır!'
   cikis-engellendi:    '&c%alan% alanından çıkış yasaktır!'

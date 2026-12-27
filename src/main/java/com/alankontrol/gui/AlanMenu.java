@@ -3,6 +3,7 @@ package com.alankontrol.gui;
 import com.alankontrol.AlanKontrol;
 import com.alankontrol.manager.AlanManager;
 import com.alankontrol.models.Alan;
+import com.alankontrol.models.AlanEfekt;
 import com.alankontrol.models.AlanKural;
 import com.alankontrol.models.AlanYetki;
 import com.alankontrol.models.YetkiDurumu;
@@ -53,6 +54,7 @@ public final class AlanMenu extends Menu {
                 "&7Bu LuckPerms rollerindeki herkes",
                 "&7alanın üyesi sayılır.",
                 "", "&eDüzenlemek için tıkla"), t -> new RolMenu(plugin, oyuncu, alan, null).ac());
+        koy(49, efektEsyasi(), t -> new EfektMenu(plugin, oyuncu, alan).ac());
         koy(50, esya(Material.COMPARATOR, "&bÖncelik: &f" + alan.getOncelik(),
                 "&7İç içe alanlarda yüksek öncelikli olan karar verir.",
                 "", "&eSol tık: &7+1", "&eSağ tık: &7-1"), tur -> {
@@ -60,6 +62,19 @@ public final class AlanMenu extends Menu {
             yenile();
         });
         koy(53, esya(Material.LAVA_BUCKET, "&cAlanı sil"), t -> new SilOnayMenu(plugin, oyuncu, alan).ac());
+    }
+
+    private ItemStack efektEsyasi() {
+        List<String> satirlar = new ArrayList<>();
+        satirlar.add("&7Alana girene verilir, çıkınca gider.");
+        satirlar.add("");
+        if (alan.getEfektler().isEmpty()) satirlar.add("&7Seçili efekt yok");
+        alan.getEfektler().forEach((ad, seviye) ->
+                satirlar.add("&8• &f" + AlanEfekt.baslik(ad) + " &b" + seviye));
+        satirlar.add("");
+        satirlar.add("&eDüzenlemek için tıkla");
+        return esya(new ItemStack(Material.BREWING_STAND),
+                "&bAlan efektleri &7(" + alan.getEfektler().size() + ")", satirlar);
     }
 
     private ItemStack yetkiEsyasi(AlanYetki yetki) {

@@ -46,6 +46,8 @@ public final class AlanManager {
 
     /** Yetki → en az bir alan (veya global varsayılan) bunu kısıtlıyor mu? */
     private final boolean[] aktifYetkiler = new boolean[AlanYetki.values().length];
+    /** En az bir alanda efekt seçili mi? */
+    private boolean efektVar;
     private final YetkiDurumu[] globalVarsayilan = new YetkiDurumu[AlanYetki.values().length];
 
     /** Bypass'ını kendisi için kapatmış yöneticiler (kuralları test etmek için). */
@@ -158,6 +160,11 @@ public final class AlanManager {
         indeks = new AlanIndeks(alanlar.values());
         sayac = new Sayac(Collections.emptyMap(), 0L, false);
         aktifleriYenile();
+        efektleriYenile();
+    }
+
+    private void efektleriYenile() {
+        efektVar = alanlar.values().stream().anyMatch(a -> !a.getEfektler().isEmpty());
     }
 
     private void aktifleriYenile() {
@@ -212,6 +219,19 @@ public final class AlanManager {
     public void kuralAyarla(Alan alan, AlanYetki yetki, AlanKural kural) {
         alan.setKural(yetki, kural);
         aktifleriYenile();
+        kaydet();
+    }
+
+    /** @param seviye 0 → efekti kaldırır. Alandaki oyunculara yarım saniye içinde yansır. */
+    public void efektAyarla(Alan alan, String efekt, int seviye) {
+        alan.setEfekt(efekt, seviye);
+        efektleriYenile();
+        kaydet();
+    }
+
+    public void efektleriTemizle(Alan alan) {
+        alan.efektleriTemizle();
+        efektleriYenile();
         kaydet();
     }
 
@@ -362,6 +382,34 @@ public final class AlanManager {
         List<Alan> sonuc = new ArrayList<>();
         for (Alan a : indeks.adaylar(loc.getWorld().getName(), loc.getBlockX(), loc.getBlockZ())) {
             if (a.icerir(loc.getBlockX(), loc.getBlockY(), loc.getBlockZ())) sonuc.add(a);
+        }
+        return sonuc;
+    }
+
+    public boolean efektVarMi() {
+        return efektVar;
+    }
+
+    /**
+     * Bu konumda oyuncuya verilmesi gereken efektler (ad → seviye).
+     * Aynı efekt iç içe alanlarda varsa önceliği yüksek olanın, öncelik eşitse yüksek seviye geçerlidir.
+     */
+    public Map<String, Integer> efektler(Location loc) {
+        if (!efektVar || loc.getWorld() == null) return Collections.emptyMap();
+        int x = loc.getBlockX(), y = loc.getBlockY(), z = loc.getBlockZ();
+        Map<String, Integer> sonuc = Collections.emptyMap();
+        Map<String, Integer> oncelikler = null;
+        for (Alan a : indeks.adaylar(loc.getWorld().getName(), x, z)) {
+            if (a.getEfektler().isEmpty() || !a.icerir(x, y, z)) continue;
+            if (oncelikler == null) {
+                sonuc = new HashMap<>();
+                oncelikler = new HashMap<>();
+            }
+            for (Map.Entry<String, Integer> e : a.getEfektler().entrySet()) {
+                // Adaylar önceliğe göre azalan sıralı: ilk gelen en yüksek önceliklidir
+                Integer oncelik = oncelikler.putIfAbsent(e.getKey(), a.getOncelik());
+                if (oncelik == null || oncelik == a.getOncelik()) sonuc.merge(e.getKey(), e.getValue(), Math::max);
+            }
         }
         return sonuc;
     }

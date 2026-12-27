@@ -5,8 +5,17 @@ Hangi blokların kırılıp konulabileceği, hangi LuckPerms rollerinin girebile
 
 ## Kurulum
 
-1. `AlanKontrol-3.0.0.jar` dosyasını `plugins` klasörüne koyun. Eski sürümün jar dosyasını silin.
+1. `AlanKontrol.jar` dosyasını `plugins` klasörüne koyun.
 2. Sunucuyu yeniden başlatın.
+
+### Güncelleme
+
+Yeni `AlanKontrol.jar` dosyasını eskisinin üzerine yazıp sunucuyu yeniden başlatın. `plugins/AlanKontrol` klasörünü **silmeyin**:
+
+- Alanlarınız (`alanlar.yml`) olduğu gibi kullanılır.
+- `config.yml` içindeki ayarlarınız ve yorumlarınız korunur, yalnızca yeni sürümde eklenen satırlar yerleştirilir. Eski hali `config.yedek.yml` olarak saklanır.
+
+3.0.0 ve öncesinin jar adında sürüm numarası vardı (`AlanKontrol-3.0.0.jar`). O sürümlerden geçerken eski **jar** dosyasını bir kereliğine silin, yoksa iki sürüm birden yüklenmeye çalışır.
 
 **Gerekenler:** Spigot/Paper 1.16 – 1.21.x, Java 8+ (sunucunuzun kullandığı sürüm yeterli), WorldEdit 7.2+ veya FastAsyncWorldEdit.
 **İsteğe bağlı:** LuckPerms (menüde rol listesi), PlaceholderAPI.
@@ -35,6 +44,20 @@ Menüde **Giriş** simgesine **sağ tıklayıp** `vip` rolünü seçin veya:
 /alan rol arena gir ekle vip
 ```
 
+## Örnek: alana giren Hız 2 alsın
+
+Menüde **Alan efektleri** simgesine tıklayın, **Hız**'a iki kez sol tıklayın veya:
+
+```
+/alan efekt arena ekle speed 2
+```
+
+- Efekt alana giren herkese verilir, alandan çıkınca gider. Oyundan çıkma, ölme, ışınlanma ve alanın silinmesi de çıkış sayılır.
+- Bir alana birden fazla efekt eklenebilir, seviye 1 ile 100 arasıdır.
+- Oyuncunun kendi iksiri kaybolmaz: daha güçlüyse dokunulmaz, daha zayıfsa çıkışta kalan süresiyle geri verilir.
+- Alandayken süt içmek efekti kalıcı olarak silmez, yarım saniye içinde geri gelir.
+- Anlık can, anlık hasar ve uğursuzluk efektleri seçilemez.
+
 ## Komutlar
 
 | Komut | Açıklama |
@@ -45,6 +68,7 @@ Menüde **Giriş** simgesine **sağ tıklayıp** `vip` rolünü seçin veya:
 | `/alan blok <alan> <kir\|koy\|interact\|kirkoy> <ekle\|sil\|temizle\|liste> [blok\|#grup\|el]` | Serbest bloklar |
 | `/alan rol <alan> <yetki\|uye> <ekle\|sil> <rol>` | LuckPerms rolüne izin verir veya üye yapar |
 | `/alan uye <alan> <ekle\|sil> <oyuncu>` | Üye oyuncular |
+| `/alan efekt <alan> <ekle\|sil\|temizle\|liste> [efekt] [seviye]` | Alana girenlere verilen efektler |
 | `/alan oncelik <alan> <sayı>` | İç içe alanlarda karar sırası |
 | `/alan duzenle <alan> <secim \| pos1\|pos2 x y z>` | Sınırları değiştirir |
 | `/alan bilgi [alan]` | Alanın (veya bulunduğunuz yerin) ayarları |
@@ -102,4 +126,4 @@ OP'lar ve `alankontrol.admin` / `alankontrol.bypass` yetkisi olanlar kurallardan
 mvn package
 ```
 
-Testler için JDK 21 gerekir. Çıktı: `target/AlanKontrol-3.0.0.jar`
+Testler için JDK 21 gerekir. Çıktı: `target/AlanKontrol.jar`
